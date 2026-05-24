@@ -1,0 +1,40 @@
+﻿
+<h1>Chat</h1>
+
+<input type="text" id="txt" />
+<input type="button" value="send" onclick="send()" />
+<br />
+<br />
+<ul id="my-ul">
+    
+</ul>
+
+@section Scripts {
+    <script src="~/microsoft/signalr/dist/browser/signalr.min.js"></script>
+
+    <script>
+        name = prompt("Enter Your Name")
+
+    // define connection  
+     connection = new signalR.HubConnectionBuilder().withUrl("/chat").build(); // we say only "/chat" we on the same project , if not make the complete url ==> "https://localhost:5568/chat"
+
+
+    //  start connection 
+    connection.start(); // negotiate between client and server and choose the best technique for connection
+
+
+    // define a callback function 
+    // when newmessage event happens ==> execute this call back function
+        connection.on("RecieveMessage", function(name,message){
+        $("#my-ul").append(`<li> ${name} : ${message}</li>`)
+        })
+
+    // define the funciton which consume service  
+    function send(){
+        connection.invoke("SendMessage",name,$("#txt").val())
+    }
+
+    </script>
+}
+
+

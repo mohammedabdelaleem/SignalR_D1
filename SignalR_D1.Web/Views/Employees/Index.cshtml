@@ -1,0 +1,90 @@
+﻿@model IEnumerable<Employee>
+
+@{
+    ViewData["Title"] = "Employees";
+}
+
+<div class="container mt-4">
+
+    <div class="card shadow border-0 rounded-4">
+
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <h3 class="mb-0">
+                <i class="fa-solid fa-users"></i> Employees
+            </h3>
+
+            <a asp-action="Create" class="btn btn-light">
+                <i class="fa-solid fa-plus"></i> Add Employee
+            </a>
+        </div>
+
+        <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle text-center">
+
+                        <thead class="table-dark">
+                            <tr>
+                                <th>ID</th>
+                                <th>Name</th>
+                                <th>Age</th>
+                                <th>Address</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="empsTbody">
+
+                            @foreach (var employee in Model)
+                            {
+                                <tr>
+                                    <td>@employee.Id</td>
+                                    <td>@employee.Name</td>
+                                    <td>@employee.Age</td>
+                                    <td>@employee.Address</td>
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            
+        
+        </div>
+
+    </div>
+
+</div>
+
+
+                                    @section Scripts {
+    <script src="~/microsoft/signalr/dist/browser/signalr.min.js"></script>
+
+    <script>
+
+        // define connection
+        var connection = new signalR.HubConnectionBuilder().withUrl("/employees").build();
+
+
+        //  start connection
+        connection.start();
+
+        // define a callback function
+        // when newmessage event happens ==> execute this call back function
+        connection.on("RecievingNewEmp", function(emp){
+
+            // alert(`new emp => ${emp.name}`)
+        $("#empsTbody").append(`
+        <tr>
+        <td>${emp.id}</td>
+        <td>${emp.name}</td>
+        <td>${emp.age}</td>
+        <td>${emp.address}</td>
+        </tr>
+        `)
+        })
+
+        // define the funciton which consume service
+     
+    </script>
+                                    }

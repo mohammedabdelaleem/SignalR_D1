@@ -1,0 +1,115 @@
+﻿@model Employee
+
+@{
+    ViewData["Title"] = "Create Employee";
+}
+
+<div class="container mt-5">
+
+    <div class="card shadow border-0 rounded-4">
+
+        <div class="card-header bg-dark text-white">
+            <h3 class="mb-0">
+                <i class="fa-solid fa-user-plus"></i>
+                Add New Employee
+            </h3>
+        </div>
+
+        <div class="card-body">
+
+            <form>
+
+                <!-- Id -->
+                <div class="mb-3">
+                    <label for="Id" class="form-label">Id</label>
+                    <input id="Id" class="form-control" />
+                </div>
+
+                <!-- Name -->
+                <div class="mb-3">
+                    <label for="Name" class="form-label">Name</label>
+                    <input id="Name" class="form-control" />
+                </div>
+
+                <!-- Age -->
+                <div class="mb-3">
+                    <label for="Age" class="form-label">Age</label>
+                    <input id="Age" class="form-control" />
+                </div>
+
+                <!-- Address -->
+                <div class="mb-3">
+                    <label for="Address" class="form-label">Address</label>
+                    <textarea id="Address" class="form-control" rows="3"></textarea>
+                </div>
+
+                
+
+                <button class="btn btn-dark"
+                        type="button"
+                        onclick="send(event)">
+
+                    Save
+                </button>
+
+                
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+   
+
+    <script src="~/microsoft/signalr/dist/browser/signalr.min.js"></script>
+
+    <script>
+
+        // define connection
+      var connection = new signalR.HubConnectionBuilder().withUrl("/employees").build();
+
+
+        //  start connection
+        connection.start();
+
+        // define a callback function
+        // when newmessage event happens ==> execute this call back function
+
+        
+        // define the funciton which consume service
+        function send(eo){
+
+            eo.preventDefault();
+            let employee = {
+            id: parseInt($("#Id").val()),
+
+            name: $("#Name").val(),
+
+            age: parseInt($("#Age").val()),
+
+            address: $("#Address").val(),
+        };
+
+            connection.invoke("AddEmployee", employee)
+                .then(() => {
+
+                    // alert("Employee Added Successfully");
+
+                    $("#Id").val("");
+                    $("#Name").val("");
+                    $("#Age").val("");
+                    $("#Address").val("");Address
+                })
+                .catch(err => {
+       
+                    console.error(err)
+                
+                
+                });
+            }
+
+    </script>
+}
