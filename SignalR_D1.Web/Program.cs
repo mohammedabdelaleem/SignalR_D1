@@ -25,18 +25,17 @@ app.UseHttpsRedirection();
 app.UseRouting();
 
 app.UseAuthorization();
-
 app.MapStaticAssets();
 
 // 03 - url
 app.MapHub<ChatHub>("/chat");
-
 app.MapHub<EmployeesManagementHub>("/employees");
+app.MapHub<CoursesManagementHub>("/courses");
 
 
 app.MapControllerRoute(
     name: "default",
-    pattern: "{controller=Employees}/{action=Index}/{id?}")
+    pattern: "{controller=Chat}/{action=Index}/{id?}")
     .WithStaticAssets();
 
 

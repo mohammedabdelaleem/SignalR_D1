@@ -1,0 +1,88 @@
+﻿@model IEnumerable<Course>
+
+@{
+    ViewData["Title"] = "Course";
+}
+
+<div class="container mt-4">
+
+    <div class="card shadow border-0 rounded-4">
+
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <h3 class="mb-0">
+                <i class="fa-solid fa-users"></i> courses
+            </h3>
+
+            <a asp-action="Create" class="btn btn-light">
+                <i class="fa-solid fa-plus"></i> Add course
+            </a>
+        </div>
+
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle text-center">
+
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Name</th>
+                            <th>Hourse</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="coursesTbody">
+
+                        @foreach (var course in Model)
+                        {
+                            <tr>
+                                <td>@course.Id</td>
+                                <td>@course.Name</td>
+                                <td>@course.Hours</td>
+                            </tr>
+                        }
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            
+        </div>
+
+    </div>
+
+</div>
+
+
+@section Scripts {
+    <script src="~/microsoft/signalr/dist/browser/signalr.min.js"></script>
+
+    <script>
+
+        // define connection
+        var connection = new signalR.HubConnectionBuilder().withUrl("/courses").build();
+
+
+        //  start connection
+        connection.start();
+
+        // define a callback function
+        // when newmessage event happens ==> execute this call back function
+        connection.on("ReceiveNewCourse", function(course){
+
+        // alert(`new emp => ${emp.name}`)
+        $("#coursesTbody").append(`
+        <tr>
+        <td>${course.id}</td>
+        <td>${course.name}</td>
+        <td>${course.hours}</td>
+        </tr>
+        `)
+        })
+
+
+        // define the funciton which consume service
+
+    </script>
+}

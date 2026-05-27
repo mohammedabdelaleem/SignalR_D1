@@ -1,0 +1,105 @@
+﻿@* service consumer *@
+
+@model Course
+
+@{
+    ViewData["Title"] = "Create course";
+}
+
+<div class="container mt-5">
+
+    <div class="card shadow border-0 rounded-4">
+
+        <div class="card-header bg-dark text-white">
+            <h3 class="mb-0">
+                <i class="fa-solid fa-user-plus"></i>
+                Add New course
+            </h3>
+        </div>
+
+        <div class="card-body">
+
+            <form>
+
+                <!-- Id -->
+                <div class="mb-3">
+                    <label for="Id" class="form-label">Id</label>
+                    <input id="Id" class="form-control" />
+                </div>
+
+                <!-- Name -->
+                <div class="mb-3">
+                    <label for="Name" class="form-label">Name</label>
+                    <input id="Name" class="form-control" />
+                </div>
+
+                <!-- Age -->
+                <div class="mb-3">
+                    <label for="Hours" class="form-label">Hours</label>
+                    <input id="Hours" class="form-control" />
+                </div>
+
+                <button class="btn btn-dark"
+                        type="button"
+                        onclick="send(event)">
+                    Save
+                </button>
+
+                
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+@section Scripts {
+
+   
+    <script src="~/microsoft/signalr/dist/browser/signalr.min.js"></script>
+
+    <script>
+
+        // define connection
+        var connection = new signalR.HubConnectionBuilder().withUrl("/courses").build();
+
+
+        //  start connection
+        connection.start();
+
+        // define a callback function
+        // when newmessage event happens ==> execute this call back function
+
+        
+        // define the funciton which consume service
+        function send(eo){
+
+            eo.preventDefault();
+            let course = {
+                id: parseInt($("#Id").val()),
+
+                name: $("#Name").val(),
+
+                hours: parseInt($("#Hours").val()),
+            };
+
+            connection.invoke("Addcourse", course)
+            .then(() => {
+
+                // alert("course Added Successfully");
+
+                $("#Id").val("");
+                $("#Name").val("");
+                $("#Hours").val("");
+                })
+            .catch(err => {
+
+               console.error(err)
+
+                
+            });
+        }
+
+    </script>
+}

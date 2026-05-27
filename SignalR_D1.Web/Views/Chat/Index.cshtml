@@ -1,10 +1,18 @@
 ﻿
 <h1>Chat</h1>
 
-<input type="text" id="txt" />
+<input type="text" id="txt" placeholder="enter your message" />
 <input type="button" value="send" onclick="send()" />
 <br />
 <br />
+
+<input type="text" id="txtgroup" placeholder="enter group name"/>
+<input type="button" value="join to group" onclick="jointogroup()" />
+<input type="button" value="send message to group" onclick="sendMessageToGroup()" />
+<br />
+<br />
+
+
 <ul id="my-ul">
     
 </ul>
@@ -16,23 +24,54 @@
         name = prompt("Enter Your Name")
 
     // define connection  
-     connection = new signalR.HubConnectionBuilder().withUrl("/chat").build(); // we say only "/chat" we on the same project , if not make the complete url ==> "https://localhost:5568/chat"
+     var connection = new signalR.HubConnectionBuilder().withUrl("/chat").build(); // we say only "/chat" we on the same project , if not make the complete url ==> "https://localhost:5568/chat"
 
 
     //  start connection 
     connection.start(); // negotiate between client and server and choose the best technique for connection
 
 
+    // ##### Callbacks ####
     // define a callback function 
     // when newmessage event happens ==> execute this call back function
         connection.on("RecieveMessage", function(name,message){
         $("#my-ul").append(`<li> ${name} : ${message}</li>`)
         })
 
-    // define the funciton which consume service  
-    function send(){
-        connection.invoke("SendMessage",name,$("#txt").val())
+
+      
+        // when newmember event happens ==> execute this call back function
+        connection.on("newmember",function(groupname,username){
+        $("#my-ul").append(`<li> <strong>${username} joined into : ${groupname}</strong></li>`)
+        })
+
+        // when newmessagegruop event happens ==> execute this call back function
+        connection.on("NewMessageGroup",function(username,message,groupname){
+        $("#my-ul").append(`<li style="color:royalblue"> <strong>${username} (${groupname}) : ${message}</strong></li>`)
+        })
+
+
+
+
+        // ##### Consumers Functions ####
+        // define the funciton which consume [SendMessage()] service
+
+        function send(){
+            connection.invoke("SendMessage",name,$("#txt").val())
     }
+
+
+        // define the funciton which consume [JointoGruop()] service
+
+        function jointogroup(){
+            connection.invoke("JoinToGroup",$("#txtgroup").val(),name)
+        }
+
+        function sendMessageToGroup(){
+        connection.invoke("SendMessageToGroup",$("#txt").val(),$("#txtgroup").val(),name);
+        }
+
+    // 
 
     </script>
 }
